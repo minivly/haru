@@ -1,0 +1,18 @@
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '0 0 * * 1,4'   # 매주 월·목 09:00 (한국시간)
+  workflow_dispatch: {}      # Actions 탭에서 수동 실행도 가능
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supabase에 요청 보내기
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://uexetbzmpfqnrjzdnmfz.supabase.co/rest/v1/days?select=date&limit=1" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVleGV0YnptcGZxbnJqemRubWZ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk5NzAwODUsImV4cCI6MjEwNTU0NjA4NX0.R4ywWHfLU6l9wZzohmMWWJk1lIRDGMlKjOSwIwLCR5Y")
+          echo "HTTP $code"
+          test "$code" = "200"
